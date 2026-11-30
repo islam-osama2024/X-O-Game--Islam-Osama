@@ -4,8 +4,16 @@
     const xScoreEl = document.getElementById("x-score");
     const oScoreEl = document.getElementById("o-score");
 
+    const winCombos = [
+    [0,1,2], [3,4,5], [6,7,8], // Rows
+    [0,3,6], [1,4,7], [2,5,8], // Columns
+    [0,4,8], [2,4,6]           // Diagonals
+    ];
+
     let turn = "X";
     let board = ["", "", "", "", "", "", "", "", ""];
+    // يمنع اللعب بعد نهاية الجولة، كان بيسجل الفوز مرتين لو اتضغط على خانة فاضية قبل الريسِت
+    let gameOver = false;
 
     let xScore = parseInt(localStorage.getItem("xScore")) || 0;
     let oScore = parseInt(localStorage.getItem("oScore")) || 0;
@@ -15,16 +23,27 @@
 
     cells.forEach((cell, index) => {
     cell.addEventListener("click", () => handleMove(cell, index));
+    // نفس اللعبة بالكيبورد: Enter أو مسافة على خانة متحددة
+    cell.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleMove(cell, index);
+        }
+    });
     });
 
     function handleMove(cell, index) {
+    if (gameOver) return;
     if (board[index] !== "") return;
 
     board[index] = turn;
     cell.textContent = turn;
     cell.classList.add("filled", turn === "X" ? "x-mark" : "o-mark");
 
-    if (checkWinner()) {
+    const combo = findWinningCombo();
+    if (combo) {
+        gameOver = true;
+        highlightCombo(combo);
         updateScore(turn);
         showWinner(turn);
         setTimeout(resetGame, 3000);
@@ -32,6 +51,7 @@
     }
 
     if (board.every(cell => cell !== "")) {
+        gameOver = true;
         showWinner("draw");
         setTimeout(resetGame, 3000);
         return;
@@ -40,17 +60,16 @@
     turn = turn === "X" ? "O" : "X";
     }
 
-    function checkWinner() {
-    const combos = [
-        [0,1,2], [3,4,5], [6,7,8], // Rows
-        [0,3,6], [1,4,7], [2,5,8], // Columns
-        [0,4,8], [2,4,6]           // Diagonals
-    ];
-
-    return combos.some(combo => {
+    // بترجع الخانات الثلاثة الفايزة بدل true/false، عشان نلوّنهم
+    function findWinningCombo() {
+    return winCombos.find(combo => {
         const [a,b,c] = combo;
         return board[a] && board[a] === board[b] && board[b] === board[c];
-    });
+    }) || null;
+    }
+
+    function highlightCombo(combo) {
+    combo.forEach(i => cells[i].classList.add("winner-cell"));
     }
 
     function updateScore(winner) {
@@ -78,10 +97,11 @@
     function resetGame() {
     board = ["", "", "", "", "", "", "", "", ""];
     turn = "X";
+    gameOver = false;
     result.classList.remove("show");
     cells.forEach(cell => {
         cell.textContent = "";
-        cell.classList.remove("filled", "x-mark", "o-mark");
+        cell.classList.remove("filled", "x-mark", "o-mark", "winner-cell");
     });
     }
 
@@ -94,15 +114,10 @@
     oScoreEl.textContent = "0";
     }
 
-    // 🎉 Celebration animation (using BOM + API)
+    // 🎉 celebration: بنستخدم مكتبة canvas-confetti اللي كانت محمّلة ومش مستخدمة
     function celebrate() {
-    const confetti = document.createElement("div");
-    confetti.classList.add("confetti");
-    document.body.appendChild(confetti);
-
-
-    setTimeout(() => {
-        confetti.remove();
-    }, 2500);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof confetti === "function") {
+        confetti({ particleCount: 140, spread: 80, origin: { y: 0.65 } });
     }
-
+    }
