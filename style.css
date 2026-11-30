@@ -80,6 +80,52 @@
         from { opacity: 0; transform: translateY(-20px); }
         to   { opacity: 1; transform: translateY(0); }
     }
+    /* الأسماء الحقيقية في HTML: .score-board و .reset-score
+       (القواعد القديمة كانت على .scoreboard و .reset-btn فمكانت مطبقة) */
+    .score-board {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+        justify-content: center;
+        margin: 4px 0 0;
+        font-size: 1rem;
+        color: #c9cde0;
+        letter-spacing: 0.02em;
+    }
+    .score-board div {
+        background: #292d3e;
+        border: 2px solid #444;
+        border-radius: 10px;
+        padding: 8px 16px;
+    }
+    .score-board div span {
+        font-weight: 700;
+        font-size: 1.4rem;
+        color: #fdcb6e;
+        margin-left: 6px;
+    }
+    .reset-score {
+        margin-top: 14px;
+        padding: 9px 20px;
+        border: none;
+        border-radius: 10px;
+        background: #ff6b6b;
+        color: #fff;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.25s, transform 0.15s;
+    }
+    .reset-score:hover {
+        background: #ff4d4d;
+        transform: translateY(-1px);
+    }
+    .reset-score:focus-visible,
+    .cell:focus-visible {
+        outline: 3px solid #fdcb6e;
+        outline-offset: 2px;
+    }
+
     .scoreboard {
         display: flex;
         gap: 30px;
