@@ -82,6 +82,25 @@
     }
     /* الأسماء الحقيقية في HTML: .score-board و .reset-score
        (القواعد القديمة كانت على .scoreboard و .reset-btn فمكانت مطبقة) */
+    .game-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    @media (max-width: 400px) {
+        h1 { font-size: 2.1rem; }
+        .board {
+            grid-template-columns: repeat(3, 90px);
+            gap: 8px;
+        }
+        .cell {
+            width: 90px;
+            height: 90px;
+            line-height: 90px;
+            font-size: 2.2rem;
+        }
+    }
+
     .score-board {
         display: flex;
         gap: 22px;
