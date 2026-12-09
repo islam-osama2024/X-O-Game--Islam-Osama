@@ -75,7 +75,7 @@ body::after  { background: var(--o); bottom: -30vmax; right: -25vmax; animation:
 .t-x { color: var(--x); text-shadow: 0 0 22px rgba(255,107,129,.55); animation-delay: .05s !important; }
 .t-o { color: var(--o); text-shadow: 0 0 22px rgba(46,230,214,.55); animation-delay: .2s !important; }
 .t-game {
-    margin-left: 12px;
+    margin-inline-start: 12px;
     font-size: .55em;
     font-weight: 800;
     letter-spacing: .12em;
@@ -120,7 +120,7 @@ body::after  { background: var(--o); bottom: -30vmax; right: -25vmax; animation:
 }
 .score span {
     display: inline-block;
-    margin-left: 6px;
+    margin-inline-start: 6px;
     font-size: 1.5rem;
     font-weight: 800;
     color: var(--gold);
@@ -241,7 +241,7 @@ body::after  { background: var(--o); bottom: -30vmax; right: -25vmax; animation:
 .again:active { transform: scale(.95); }
 
 /* ---------- الأزرار ---------- */
-.controls { display: flex; gap: 10px; margin-top: 10px; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
 .ghost {
     padding: 8px 16px;
     border: 2px solid var(--line);
@@ -301,3 +301,20 @@ footer {
         transition-duration: .01ms !important;
     }
 }
+/* ---------- وضع اللعب ---------- */
+.mode-row { display: flex; gap: 8px; margin: 14px 0 2px; }
+.mode-btn {
+    padding: 8px 18px;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: #c9cde0;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .25s, border-color .25s, color .25s, transform .15s;
+}
+.mode-btn:hover { background: rgba(255,255,255,.06); transform: translateY(-1px); }
+.mode-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(253,203,110,.12); }
+.mode-btn:active { transform: scale(.96); }
+.mode-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }

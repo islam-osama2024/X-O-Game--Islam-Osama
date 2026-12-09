@@ -10,11 +10,48 @@
     [0,4,8], [2,4,6]           // Diagonals
     ];
 
+    /* ---------- اللغة والوضع: عربي/إنجليزي + لاعبين/كمبيوتر ---------- */
+    const STRINGS = {
+    en: {
+        byline: "by Islam Osama",
+        xScore: "X Score", oScore: "O Score",
+        turn: (m) => `${m}'s turn`,
+        thinking: "Computer is thinking…",
+        xWins: "X Wins! 🎉", oWins: "O Wins! 🎉", draw: "It's a Draw!",
+        playAgain: "Play again",
+        soundOn: "Sound: on", soundOff: "Sound: off",
+        resetScore: "Reset Score",
+        modePvp: "👥 2 Players", modeCpu: "🤖 vs Computer",
+        langBtn: "عربي",
+        cellLabel: (n) => `Cell ${n}`,
+    },
+    ar: {
+        byline: "بواسطة إسلام أسامة",
+        xScore: "نتيجة X", oScore: "نتيجة O",
+        turn: (m) => `دور ${m}`,
+        thinking: "الكمبيوتر بيفكّر…",
+        xWins: "X فاز! 🎉", oWins: "O فاز! 🎉", draw: "تعادل!",
+        playAgain: "العب تاني",
+        soundOn: "الصوت: شغّال", soundOff: "الصوت: مقفول",
+        resetScore: "تصفير النتيجة",
+        modePvp: "👥 لاعبين", modeCpu: "🤖 ضد الكمبيوتر",
+        langBtn: "English",
+        cellLabel: (n) => `خانة ${n}`,
+    }
+    };
+
+    let lang = localStorage.getItem("xoLang") === "ar" ? "ar" : "en";
+    let mode = localStorage.getItem("xoMode") === "cpu" ? "cpu" : "pvp";
+    const t = () => STRINGS[lang];
+
     let turn = "X";
     let board = ["", "", "", "", "", "", "", "", ""];
     // يمنع اللعب بعد نهاية الجولة، كان بيسجل الفوز مرتين لو اتضغط على خانة فاضية قبل الريسِت
     let gameOver = false;
     let resetTimer = null;
+    let cpuTimer = null;
+    // آخر نتيجة عشان نعيد عرضها باللغة الجديدة لو اتغيّرت اللغة وهي ظاهرة
+    let lastResult = null;
 
     let xScore = parseInt(localStorage.getItem("xScore")) || 0;
     let oScore = parseInt(localStorage.getItem("oScore")) || 0;
@@ -33,9 +70,11 @@
     });
     });
 
-    function handleMove(cell, index) {
+    function handleMove(cell, index, byComputer = false) {
     if (gameOver) return;
     if (board[index] !== "") return;
+    // في وضع الكمبيوتر اللاعب X بس، ودور O للكمبيوتر
+    if (mode === "cpu" && turn === "O" && !byComputer) return;
 
     board[index] = turn;
     cell.textContent = turn;
@@ -63,6 +102,42 @@
 
     turn = turn === "X" ? "O" : "X";
     showTurn();
+
+    // دور الكمبيوتر: يلعب O بعد لحظة قصيرة عشان تحس إنه بيفكّر
+    if (mode === "cpu" && turn === "O" && !gameOver) {
+        messageEl.textContent = t().thinking;
+        cpuTimer = setTimeout(computerMove, 550);
+    }
+    }
+
+    // الكمبيوتر: يكسب لو يقدر، يمنعك تكسب، ياخد النص، ياخد ركن، غير كده عشوائي
+    function computerMove() {
+    if (gameOver || turn !== "O") return;
+    const idx = bestMove();
+    if (idx < 0) return;
+    handleMove(cells[idx], idx, true);
+    }
+
+    function bestMove() {
+    const empty = board.map((v, i) => v === "" ? i : -1).filter(i => i >= 0);
+    if (!empty.length) return -1;
+    const findLine = (mark) => {
+        for (const [a, b, c] of winCombos) {
+        const line = [a, b, c];
+        if (line.filter(i => board[i] === mark).length === 2 && line.some(i => board[i] === "")) {
+            return line.find(i => board[i] === "");
+        }
+        }
+        return -1;
+    };
+    let m = findLine("O");
+    if (m >= 0) return m;
+    m = findLine("X");
+    if (m >= 0) return m;
+    if (board[4] === "") return 4;
+    const corners = [0, 2, 6, 8].filter(i => board[i] === "");
+    if (corners.length) return corners[Math.floor(Math.random() * corners.length)];
+    return empty[Math.floor(Math.random() * empty.length)];
     }
 
     // بترجع الخانات الثلاثة الفايزة بدل true/false، عشان نلوّنهم
@@ -91,12 +166,13 @@
     }
 
     function showWinner(winner) {
+    lastResult = winner;
     result.classList.add("show");
     messageEl.textContent = "";
     if (winner === "draw") {
-        winnerText.textContent = "It's a Draw!";
+        winnerText.textContent = t().draw;
     } else {
-        winnerText.textContent = `${winner} Wins! 🎉`;
+        winnerText.textContent = winner === "X" ? t().xWins : t().oWins;
         playSound("win");
         celebrate();
     }
@@ -106,9 +182,12 @@
     board = ["", "", "", "", "", "", "", "", ""];
     turn = "X";
     gameOver = false;
+    lastResult = null;
     result.classList.remove("show");
     clearTimeout(resetTimer);
     resetTimer = null;
+    clearTimeout(cpuTimer);
+    cpuTimer = null;
     clearWinLine();
     showTurn();
     cells.forEach(cell => {
@@ -141,6 +220,9 @@
     const againBtn = document.getElementById("again");
     const soundBtn = document.getElementById("sound-btn");
     const scoreCards = { X: document.getElementById("score-x-card"), O: document.getElementById("score-o-card") };
+    const modePvpBtn = document.getElementById("mode-pvp");
+    const modeCpuBtn = document.getElementById("mode-cpu");
+    const langBtn = document.getElementById("lang-btn");
 
     // علامة X و O بترسم نفسها (stroke animation). النص الأصلي فاضل في الخانة للقارئات والاختبارات.
     function addMarkSvg(cell, mark) {
@@ -166,7 +248,7 @@
 
     function showTurn() {
     if (gameOver) return;
-    messageEl.textContent = turn + "'s turn";
+    messageEl.textContent = t().turn(turn);
     messageEl.dataset.turn = turn;
     scoreCards.X.classList.toggle("active", turn === "X");
     scoreCards.O.classList.toggle("active", turn === "O");
@@ -206,7 +288,7 @@
     let audioCtx = null;
     soundBtn.addEventListener("click", () => {
     soundOn = !soundOn;
-    soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off");
+    soundBtn.textContent = soundOn ? t().soundOn : t().soundOff;
     soundBtn.setAttribute("aria-pressed", String(soundOn));
     if (soundOn) playSound("place");
     });
@@ -230,4 +312,48 @@
     } catch (e) { /* الصوت مش ضروري */ }
     }
 
-    showTurn();
+    /* ---------- تبديل الوضع واللغة ---------- */
+    function applyMode() {
+    modePvpBtn.classList.toggle("active", mode === "pvp");
+    modeCpuBtn.classList.toggle("active", mode === "cpu");
+    modePvpBtn.setAttribute("aria-pressed", String(mode === "pvp"));
+    modeCpuBtn.setAttribute("aria-pressed", String(mode === "cpu"));
+    }
+
+    function setMode(next) {
+    if (mode === next) return;
+    mode = next;
+    localStorage.setItem("xoMode", mode);
+    applyMode();
+    resetGame();
+    }
+
+    modePvpBtn.addEventListener("click", () => setMode("pvp"));
+    modeCpuBtn.addEventListener("click", () => setMode("cpu"));
+
+    function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (typeof STRINGS[lang][key] === "string") el.textContent = STRINGS[lang][key];
+    });
+    langBtn.textContent = t().langBtn;
+    soundBtn.textContent = soundOn ? t().soundOn : t().soundOff;
+    cells.forEach((cell, i) => cell.setAttribute("aria-label", t().cellLabel(i + 1)));
+    if (lastResult) {
+        winnerText.textContent = lastResult === "draw" ? t().draw
+        : lastResult === "X" ? t().xWins : t().oWins;
+    } else {
+        showTurn();
+    }
+    }
+
+    langBtn.addEventListener("click", () => {
+    lang = lang === "en" ? "ar" : "en";
+    localStorage.setItem("xoLang", lang);
+    applyLang();
+    });
+
+    applyMode();
+    applyLang();

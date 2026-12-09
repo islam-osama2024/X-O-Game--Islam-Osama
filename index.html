@@ -19,11 +19,15 @@
     <main class="app">
         <header class="hero">
             <h1 class="title"><span class="t-x">X</span><span class="t-o">O</span><span class="t-game">Game</span></h1>
-            <p class="byline">by Islam Osama</p>
+            <p class="byline" data-i18n="byline">by Islam Osama</p>
         </header>
         <div class="score-board">
-            <div class="score score-x" id="score-x-card">X Score <span id="x-score">0</span></div>
-            <div class="score score-o" id="score-o-card">O Score <span id="o-score">0</span></div>
+            <div class="score score-x" id="score-x-card"><span data-i18n="xScore">X Score</span> <span id="x-score">0</span></div>
+            <div class="score score-o" id="score-o-card"><span data-i18n="oScore">O Score</span> <span id="o-score">0</span></div>
+        </div>
+        <div class="mode-row" role="group" aria-label="Game mode">
+            <button type="button" id="mode-pvp" class="mode-btn active" data-i18n="modePvp">👥 2 Players</button>
+            <button type="button" id="mode-cpu" class="mode-btn" data-i18n="modeCpu">🤖 vs Computer</button>
         </div>
         <div class="message" id="message" role="status" aria-live="polite">X's turn</div>
         <div class="board-wrap">
@@ -42,11 +46,12 @@
         </div>
         <div class="result" role="status" aria-live="polite">
             <span id="winner-text">X Wins!</span>
-            <button type="button" class="again" id="again">Play again</button>
+            <button type="button" class="again" id="again" data-i18n="playAgain">Play again</button>
         </div>
         <div class="controls">
             <button type="button" id="sound-btn" class="ghost" aria-pressed="false">Sound: off</button>
-            <button type="button" onclick="resetScore()" class="reset-score ghost">Reset Score</button>
+            <button type="button" onclick="resetScore()" class="reset-score ghost" data-i18n="resetScore">Reset Score</button>
+            <button type="button" id="lang-btn" class="ghost">عربي</button>
         </div>
     </main>
     <footer>
