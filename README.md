@@ -4,6 +4,8 @@ A two-player tic-tac-toe (XO) game that runs in the browser. Built with plain HT
 
 **Play it:** https://islam-osama2024.github.io/X-O-Game--Islam-Osama/
 
+![XO Game screenshot](https://islam-osama2024.github.io/Portfolio/img/projects/xo.jpg)
+
 ## How it plays
 
 - Players take turns on a 3x3 board. X always starts.
@@ -22,7 +24,7 @@ No install needed. Download the repository and open `index.html` in a browser.
 | --- | --- |
 | `index.html` | Page structure, board, score board and result message |
 | `style.css` | Layout, colours, cell hover and mark animations |
-| `js.js` | Game logic: turns, win and draw check, score saving, reset |
+| `main.js` | Game logic: turns, win and draw check, score saving, reset |
 | `favicon.svg` | Browser tab icon |
 
 The win celebration uses the [canvas-confetti](https://github.com/catdad/canvas-confetti) library, loaded from a CDN, so confetti needs an internet connection.
